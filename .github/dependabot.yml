@@ -4,23 +4,35 @@ multi-ecosystem-groups:
     schedule:
       interval: "monthly"
 updates:
-  - package-ecosystem: "uv"
+  - package-ecosystem: "docker"
+    cooldown:
+      default-days: 7
     directory: "/"
-    patterns: ["*"]
-    multi-ecosystem-group: "all"
-  - package-ecosystem: "uv"
-    directory: "/examples/openai"
-    patterns: ["*"]
-    multi-ecosystem-group: "all"
-  - package-ecosystem: "uv"
-    directory: "/examples/openai-agents"
-    patterns: ["*"]
-    multi-ecosystem-group: "all"
-  - package-ecosystem: "uv"
-    directory: "/examples/pydantic-ai"
     patterns: ["*"]
     multi-ecosystem-group: "all"
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 7
     directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "all"
+  - package-ecosystem: "pre-commit"
+    cooldown:
+      default-days: 7
+    directories:
+      - "/"
+      - "/examples/openai"
+      - "/examples/openai-agents"
+      - "/examples/pydantic-ai"
+    patterns: ["*"]
+    multi-ecosystem-group: "all"
+  - package-ecosystem: "uv"
+    cooldown:
+      default-days: 7
+    directories:
+      - "/"
+      - "/examples/openai"
+      - "/examples/openai-agents"
+      - "/examples/pydantic-ai"
     patterns: ["*"]
     multi-ecosystem-group: "all"

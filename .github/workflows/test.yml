@@ -1,11 +1,8 @@
-# test.yml
-
 name: test
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize]
   push:
     branches: [main]
 
@@ -15,26 +12,31 @@ jobs:
       contents: read
       id-token: write
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
       - run: |
-          cat <<EOF > mosquitto.conf
+          cat <<EOF > "$RUNNER_TEMP/mosquitto.conf"
           listener 1883
           allow_anonymous true
           EOF
-          docker run -d --name mosquitto -p 1883:1883 -v ${{ github.workspace }}/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro eclipse-mosquitto:2.0
+          docker run -d --name mosquitto \
+            -p 127.0.0.1:1883:1883 \
+            -v "$RUNNER_TEMP/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" \
+            eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
       - run: |
           uv sync
           uv run pre-commit run --all-files
           uv run pytest --cov=mqtt_mcp --cov-report=xml
-      - uses: codecov/codecov-action@v7
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
-      - run: |
-          docker stop mosquitto
-          docker rm mosquitto
+      - run: docker rm -f mosquitto
+      - run: docker build --check .
