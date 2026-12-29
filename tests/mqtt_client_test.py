@@ -1,6 +1,7 @@
 import asyncio
 from collections.abc import Callable
 from typing import cast
+from unittest.mock import Mock
 
 import paho.mqtt.client as mqtt
 import pytest
@@ -194,3 +195,19 @@ async def test_receive_invalid_utf8_raises(monkeypatch):
 
     with pytest.raises(UnicodeDecodeError):
         await client.receive("devices/+/data")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("qos", [1, 2])
+async def test_publish_without_acknowledgement_raises(monkeypatch, qos):
+    client = AsyncMQTTClient("127.0.0.1")
+    publish = Mock(return_value=mqtt.MQTTMessageInfo(mid=1))
+    monkeypatch.setattr(client.client, "publish", publish)
+    wait = Mock(return_value=None)
+    monkeypatch.setattr(mqtt.MQTTMessageInfo, "wait_for_publish", wait)
+
+    with pytest.raises(RuntimeError, match="Publish to foo was not acknowledged"):
+        await client.publish("foo", "bar", qos=qos)
+
+    publish.assert_called_once_with("foo", "bar", qos=qos)
+    wait.assert_called_once_with(timeout=5.0)

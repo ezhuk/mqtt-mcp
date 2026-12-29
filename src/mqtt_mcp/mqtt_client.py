@@ -165,8 +165,13 @@ class AsyncMQTTClient:
         result = self.client.publish(topic, message, qos=qos)
         if result.rc != mqtt.MQTT_ERR_SUCCESS:
             raise RuntimeError(f"Publish failed with code {result.rc}")
-        # Wait for the publish to complete (especially for qos > 0)
         if qos > 0:
-            await asyncio.to_thread(result.wait_for_publish, timeout=5.0)
+            # Paho returns normally even when the wait times out.
+            timeout = 5
+            await asyncio.to_thread(result.wait_for_publish, timeout=timeout)
+            if not result.is_published():
+                raise RuntimeError(
+                    f"Publish to {topic} was not acknowledged within {timeout} seconds"
+                )
         # Give the event loop a chance to process the publish
         await asyncio.sleep(0.1)
