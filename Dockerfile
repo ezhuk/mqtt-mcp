@@ -1,4 +1,4 @@
-FROM ghcr.io/astral-sh/uv:0.13.11-python3.13-trixie-slim@sha256:0d5be3897ce6466cace2b84cc82f594118b06b781a31d562473d5be92b805715
+FROM ghcr.io/astral-sh/uv:0.14.0-python3.13-trixie-slim@sha256:c6596cb2d83b5631eadfed47fc0e764ff04410627982464a773739d93a8a23a6
 
 WORKDIR /app
 
