@@ -55,6 +55,8 @@ mqtt_mcp_mqtt__host=10.0.0.1
 mqtt_mcp_mqtt__port=1883
 ```
 
+To expose the server for inspection only, set `MQTT_MCP_READ_ONLY=true`. The `publish_message` tool is then not registered, so clients cannot publish. `receive_message` stays available.
+
 ### MCP Inspector
 
 To confirm the server is up and running and explore available resources and tools, run the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) and connect it to the MQTT MCP server at `http://127.0.0.1:8000/mcp/`. Make sure to set the transport to `Streamable HTTP`.

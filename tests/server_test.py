@@ -1,9 +1,11 @@
 import asyncio
 
 import pytest
+from fastmcp import Client
 from starlette.requests import Request
 
 from mqtt_mcp.mqtt_client import _resolve_host
+from mqtt_mcp.server import MQTTMCP
 
 
 @pytest.mark.asyncio
@@ -142,3 +144,20 @@ def test_resolve_host_unresolvable():
     """_resolve_host should return the original string when resolution fails."""
     result = _resolve_host("this.host.does.not.exist.invalid")
     assert result == "this.host.does.not.exist.invalid"
+
+
+@pytest.mark.asyncio
+async def test_publish_message_listed_by_default(mcp, client):
+    names = {tool.name for tool in await client.list_tools()}
+    assert "publish_message" in names
+    assert "receive_message" in names
+
+
+@pytest.mark.asyncio
+async def test_read_only_hides_publish_message(monkeypatch):
+    monkeypatch.setenv("MQTT_MCP_READ_ONLY", "true")
+    server = MQTTMCP()
+    async with Client(server) as client:
+        names = {tool.name for tool in await client.list_tools()}
+    assert "publish_message" not in names
+    assert "receive_message" in names
