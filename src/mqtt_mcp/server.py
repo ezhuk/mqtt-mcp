@@ -42,14 +42,15 @@ class MQTTMCP(FastMCP):
             },
         )
 
-        self.tool(
-            self.publish_message,
-            annotations={
-                "title": "Publish Message",
-                "readOnlyHint": False,
-                "openWorldHint": True,
-            },
-        )
+        if not self.settings.read_only:
+            self.tool(
+                self.publish_message,
+                annotations={
+                    "title": "Publish Message",
+                    "readOnlyHint": False,
+                    "openWorldHint": True,
+                },
+            )
 
         self.prompt(self.mqtt_error, name="mqtt_error", tags={"mqtt", "error"})
         self.prompt(self.mqtt_help, name="mqtt_help", tags={"mqtt", "help"})
